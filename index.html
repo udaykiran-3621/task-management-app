@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tasky — Task Manager</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+
+  <!-- ========== AUTH SCREEN ========== -->
+  <div class="auth-screen" id="authScreen">
+
+    <div class="auth-deco">
+      <div class="deco-circle c1"></div>
+      <div class="deco-circle c2"></div>
+      <div class="deco-circle c3"></div>
+    </div>
+
+    <div class="auth-card">
+      <!-- Logo -->
+      <div class="auth-logo">
+        <div class="logo-icon"><i class="fas fa-check-double"></i></div>
+        <span class="logo-text">Tasky</span>
+      </div>
+
+      <!-- Tabs -->
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="loginTab" onclick="switchTab('login')">Sign In</button>
+        <button class="auth-tab" id="signupTab" onclick="switchTab('signup')">Sign Up</button>
+        <div class="tab-slider" id="tabSlider"></div>
+      </div>
+
+      <!-- Login Form -->
+      <div class="auth-form" id="loginForm">
+        <div class="form-group">
+          <label><i class="fas fa-envelope"></i> Email</label>
+          <input type="email" id="loginEmail" placeholder="you@example.com" autocomplete="email"/>
+          <span class="field-error" id="loginEmailErr"></span>
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-lock"></i> Password</label>
+          <div class="input-wrap">
+            <input type="password" id="loginPass" placeholder="Your password" autocomplete="current-password"/>
+            <button class="toggle-pass" onclick="togglePass('loginPass', this)"><i class="fas fa-eye"></i></button>
+          </div>
+          <span class="field-error" id="loginPassErr"></span>
+        </div>
+        <div class="auth-error" id="loginError"></div>
+        <button class="btn-auth" onclick="handleLogin()">
+          <span>Sign In</span><i class="fas fa-arrow-right"></i>
+        </button>
+        <p class="auth-switch">New here? <a href="#" onclick="switchTab('signup')">Create an account</a></p>
+      </div>
+
+      <!-- Signup Form -->
+      <div class="auth-form hidden" id="signupForm">
+        <div class="form-group">
+          <label><i class="fas fa-user"></i> Full Name</label>
+          <input type="text" id="signupName" placeholder="Your full name" autocomplete="name"/>
+          <span class="field-error" id="signupNameErr"></span>
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-envelope"></i> Email</label>
+          <input type="email" id="signupEmail" placeholder="you@example.com" autocomplete="email"/>
+          <span class="field-error" id="signupEmailErr"></span>
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-lock"></i> Password</label>
+          <div class="input-wrap">
+            <input type="password" id="signupPass" placeholder="Min. 6 characters" autocomplete="new-password"/>
+            <button class="toggle-pass" onclick="togglePass('signupPass', this)"><i class="fas fa-eye"></i></button>
+          </div>
+          <span class="field-error" id="signupPassErr"></span>
+        </div>
+        <div class="auth-error" id="signupError"></div>
+        <button class="btn-auth" onclick="handleSignup()">
+          <span>Create Account</span><i class="fas fa-arrow-right"></i>
+        </button>
+        <p class="auth-switch">Already have an account? <a href="#" onclick="switchTab('login')">Sign in</a></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== APP SCREEN ========== -->
+  <div class="app-screen hidden" id="appScreen">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="app-logo">
+          <div class="logo-icon sm"><i class="fas fa-check-double"></i></div>
+          <span>Tasky</span>
+        </div>
+        <button class="sidebar-close" id="sidebarClose"><i class="fas fa-times"></i></button>
+      </div>
+
+      <div class="user-card">
+        <div class="user-avatar" id="sidebarAvatar">V</div>
+        <div class="user-info">
+          <div class="user-name" id="sidebarName">Vrentika</div>
+          <div class="user-email" id="sidebarEmail">v@example.com</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-filter="all" onclick="setFilter('all', this)">
+          <i class="fas fa-layer-group"></i> All Tasks
+          <span class="nav-badge" id="badgeAll">0</span>
+        </button>
+        <button class="nav-item" data-filter="active" onclick="setFilter('active', this)">
+          <i class="fas fa-clock"></i> Active
+          <span class="nav-badge" id="badgeActive">0</span>
+        </button>
+        <button class="nav-item" data-filter="completed" onclick="setFilter('completed', this)">
+          <i class="fas fa-check-circle"></i> Completed
+          <span class="nav-badge" id="badgeCompleted">0</span>
+        </button>
+        <button class="nav-item" data-filter="high" onclick="setFilter('high', this)">
+          <i class="fas fa-fire"></i> High Priority
+          <span class="nav-badge" id="badgeHigh">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn-logout" onclick="handleLogout()">
+          <i class="fas fa-sign-out-alt"></i> Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <!-- Overlay -->
+    <div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+    <!-- Main -->
+    <main class="main-content">
+
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="hamburger" onclick="openSidebar()"><i class="fas fa-bars"></i></button>
+          <div class="page-title">
+            <h1 id="pageTitle">All Tasks</h1>
+            <span id="pageDate"></span>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="search-wrap">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Search tasks…" oninput="renderTasks()"/>
+          </div>
+          <div class="topbar-avatar" id="topbarAvatar">V</div>
+        </div>
+      </header>
+
+      <!-- Stats Bar -->
+      <div class="stats-bar">
+        <div class="stat-chip">
+          <span class="stat-val" id="statTotal">0</span>
+          <span class="stat-label">Total</span>
+        </div>
+        <div class="stat-chip active-chip">
+          <span class="stat-val" id="statActive">0</span>
+          <span class="stat-label">Active</span>
+        </div>
+        <div class="stat-chip done-chip">
+          <span class="stat-val" id="statDone">0</span>
+          <span class="stat-label">Done</span>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <span class="progress-pct" id="progressPct">0%</span>
+        </div>
+      </div>
+
+      <!-- Add Task Bar -->
+      <div class="add-task-bar">
+        <div class="add-task-input-wrap">
+          <i class="fas fa-plus add-icon"></i>
+          <input type="text" id="taskInput" placeholder="Add a new task… press Enter or click +" maxlength="120"/>
+        </div>
+        <select id="taskPriority" class="priority-select">
+          <option value="low">🟢 Low</option>
+          <option value="medium" selected>🟡 Medium</option>
+          <option value="high">🔴 High</option>
+        </select>
+        <input type="date" id="taskDue" class="due-input" title="Due date (optional)"/>
+        <button class="btn-add" onclick="addTask()" title="Add task">
+          <i class="fas fa-plus"></i>
+        </button>
+      </div>
+
+      <!-- Sort Bar -->
+      <div class="sort-bar">
+        <span class="sort-label">Sort by:</span>
+        <div class="sort-btns">
+          <button class="sort-btn active" data-sort="created" onclick="setSort('created', this)">Newest</button>
+          <button class="sort-btn" data-sort="priority" onclick="setSort('priority', this)">Priority</button>
+          <button class="sort-btn" data-sort="due" onclick="setSort('due', this)">Due Date</button>
+          <button class="sort-btn" data-sort="alpha" onclick="setSort('alpha', this)">A–Z</button>
+        </div>
+        <button class="clear-btn" onclick="clearCompleted()" title="Clear completed tasks">
+          <i class="fas fa-broom"></i> Clear Done
+        </button>
+      </div>
+
+      <!-- Task List -->
+      <div class="task-list" id="taskList"></div>
+
+      <!-- Empty State -->
+      <div class="empty-state hidden" id="emptyState">
+        <div class="empty-icon"><i class="fas fa-clipboard-list"></i></div>
+        <h3>No tasks yet!</h3>
+        <p>Add your first task above and start being productive.</p>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ========== EDIT MODAL ========== -->
+  <div class="modal-overlay hidden" id="editModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2><i class="fas fa-pen"></i> Edit Task</h2>
+        <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Task Title</label>
+          <input type="text" id="editTitle" placeholder="Task title…" maxlength="120"/>
+        </div>
+        <div class="form-group">
+          <label>Notes (optional)</label>
+          <textarea id="editNotes" placeholder="Add any notes…" rows="3"></textarea>
+        </div>
+        <div class="modal-row">
+          <div class="form-group half">
+            <label>Priority</label>
+            <select id="editPriority">
+              <option value="low">🟢 Low</option>
+              <option value="medium">🟡 Medium</option>
+              <option value="high">🔴 High</option>
+            </select>
+          </div>
+          <div class="form-group half">
+            <label>Due Date</label>
+            <input type="date" id="editDue"/>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+        <button class="btn-save" onclick="saveEdit()"><i class="fas fa-save"></i> Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== TOAST ========== -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
